@@ -10,7 +10,7 @@ import java.util.Properties;
 
 public class PrincipaleJDBC {
 
-    // IL FAUT PENSER A AJOUTER MYSQLCONNECTOR AU CLASSPATH
+    // IL FAUT PENSER À AJOUTER MYSQLCONNECTOR AU CLASSPATH
 
     public static void main(String[] args) {
 

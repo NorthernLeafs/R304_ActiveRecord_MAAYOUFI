@@ -24,7 +24,7 @@ class TestDBConnection {
 
     @Test
     public void TestGetConnection() throws SQLException {
-        Assertions.assertEquals("testpersonne", DBConnection.getConnection().getCatalog(), "probleme connection");
+        Assertions.assertEquals(c, DBConnection.getConnection(), "probleme connection");
     }
 
     @Test

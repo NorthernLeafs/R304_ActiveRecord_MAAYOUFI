@@ -14,11 +14,12 @@ import static junit.framework.TestCase.assertTrue;
 
 class TestDBConnection {
 
-    DBConnection c;
+    Connection c;
     @BeforeEach
     public void setup() throws SQLException {
-        c = new DBConnection();
-        c.setNomDB("testpersonne");
+        c = DBConnection.getConnection();
+        DBConnection.setNomDB("testpersonne");
+        c = DBConnection.getConnection();
     }
 
     @Test
@@ -28,8 +29,8 @@ class TestDBConnection {
 
     @Test
     public void TestSetNomDB() throws SQLException {
-        c.setNomDB("Touiteur");
-        DBConnection.getConnection();
+        DBConnection.setNomDB("Touiteur");
+        c = DBConnection.getConnection();
         Assertions.assertEquals("Touiteur", DBConnection.getConnection().getCatalog(), "Probleme changement nom de database");
     }
 }

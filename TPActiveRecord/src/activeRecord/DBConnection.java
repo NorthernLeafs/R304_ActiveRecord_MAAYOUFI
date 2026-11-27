@@ -17,7 +17,7 @@ public class DBConnection {
     private static String dbName = "testpersonne";
     private static Connection connect;
 
-    public DBConnection() throws SQLException {
+    private DBConnection() throws SQLException {
         Properties connectionProps = new Properties();
         connectionProps.put("user", userName);
         connectionProps.put("password", password);
@@ -38,7 +38,7 @@ public class DBConnection {
         }
     }
 
-    public void setNomDB(String nom) {
+    public static void setNomDB(String nom) {
         dbName = nom;
     }
 }

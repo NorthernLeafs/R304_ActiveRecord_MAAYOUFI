@@ -1,9 +1,6 @@
 package activeRecord;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class Personne {
@@ -81,5 +78,23 @@ public class Personne {
             list.add(p);
         }
         return list;
+    }
+
+    public static void createTable(Connection c) throws SQLException {
+        String createString = "CREATE TABLE Personne ( "
+                + "ID INTEGER  AUTO_INCREMENT, " + "NOM varchar(40) NOT NULL, "
+                + "PRENOM varchar(40) NOT NULL, " + "PRIMARY KEY (ID))";
+        Statement stmt = c.createStatement();
+        stmt.executeUpdate(createString);
+    }
+
+    public static void deleteTable(Connection c) throws SQLException {
+        String drop = "DROP TABLE Personne";
+        Statement stmt = c.createStatement();
+        stmt.executeUpdate(drop);
+    }
+
+    public void delete() {
+        
     }
 }

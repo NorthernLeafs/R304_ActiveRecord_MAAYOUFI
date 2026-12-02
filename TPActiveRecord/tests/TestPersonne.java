@@ -1,5 +1,6 @@
 import activeRecord.DBConnection;
 import activeRecord.Personne;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,10 +21,13 @@ public class TestPersonne {
         c = DBConnection.getConnection();
     }
 
+    @AfterEach
+
+
     @Test
     public void testFindAll() throws SQLException {
         ArrayList<Personne> p = new ArrayList<>();
-        p = Personne.findAll(c);
+        p = Personne.findAll();
         System.out.println(p);
         assertEquals("","Spielberg", p.get(0).getNom());
         assertEquals("","Scott", p.get(1).getNom());
@@ -34,14 +38,14 @@ public class TestPersonne {
     @Test
     public void testFindById() throws SQLException {
         Personne p;
-        p = Personne.findById(2, c);
+        p = Personne.findById(2);
         assertEquals("Probleme findById", p.getNom(), "Scott");
     }
 
     @Test
     public void testFindByName() throws SQLException {
         ArrayList<Personne> p = new ArrayList<>();
-        p = Personne.findByName("Scott",c);
+        p = Personne.findByName("Scott");
         assertEquals(2, p.get(0).getId());
     }
 }

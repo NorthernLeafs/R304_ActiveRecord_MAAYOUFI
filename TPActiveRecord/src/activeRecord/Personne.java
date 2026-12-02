@@ -11,7 +11,7 @@ public class Personne {
     public Personne(String n, String p) {
         this.nom = n;
         this.prenom = p;
-        id = -1;
+        this.id = -1;
     }
 
     public String getNom() {
@@ -24,7 +24,8 @@ public class Personne {
         return this.id;
     }
 
-    public static ArrayList<Personne> findAll(Connection c) throws SQLException {
+    public static ArrayList<Personne> findAll() throws SQLException {
+        Connection c = DBConnection.getConnection();
         String SQLPrep = "SELECT * FROM Personne;";
         ArrayList<Personne> list = new ArrayList<>();
         PreparedStatement prep1 = c.prepareStatement(SQLPrep);
@@ -42,7 +43,8 @@ public class Personne {
         return list;
     }
 
-    public static Personne findById(int id, Connection c) throws SQLException {
+    public static Personne findById(int id) throws SQLException {
+        Connection c = DBConnection.getConnection();
         String SQLPrep = "SELECT * FROM Personne WHERE Personne.id =?;";
         Personne p;
         PreparedStatement prep1 = c.prepareStatement(SQLPrep);
@@ -62,7 +64,8 @@ public class Personne {
         }
     }
 
-    public static ArrayList<Personne> findByName(String nom, Connection c) throws SQLException {
+    public static ArrayList<Personne> findByName(String nom) throws SQLException {
+        Connection c = DBConnection.getConnection();
         String SQLPrep = "SELECT * FROM Personne WHERE Personne.nom =?;";
         ArrayList<Personne> list = new ArrayList<>();
         PreparedStatement prep1 = c.prepareStatement(SQLPrep);
@@ -80,7 +83,8 @@ public class Personne {
         return list;
     }
 
-    public static void createTable(Connection c) throws SQLException {
+    public static void createTable() throws SQLException {
+        Connection c = DBConnection.getConnection();
         String createString = "CREATE TABLE Personne ( "
                 + "ID INTEGER  AUTO_INCREMENT, " + "NOM varchar(40) NOT NULL, "
                 + "PRENOM varchar(40) NOT NULL, " + "PRIMARY KEY (ID))";
@@ -88,13 +92,31 @@ public class Personne {
         stmt.executeUpdate(createString);
     }
 
-    public static void deleteTable(Connection c) throws SQLException {
+    public static void deleteTable() throws SQLException {
+        Connection c= DBConnection.getConnection();
         String drop = "DROP TABLE Personne";
         Statement stmt = c.createStatement();
         stmt.executeUpdate(drop);
     }
 
-    public void delete() {
-        
+    public void update() throws SQLException {
+        Connection c = DBConnection.getConnection();
+        if (this.id == -1) {
+            ArrayList<Personne> p = findByName(this.nom);
+            for (Personne per: p) {
+                if(per.getNom() == this.nom && per.getPrenom() == this.prenom) {
+                    this.id = per.getId();
+                }
+            }
+        }
+    }
+
+    public void delete() throws SQLException {
+        Connection c = DBConnection.getConnection();
+        String del = "DELETE FROM Personne WHERE Personne.id=?;";
+        PreparedStatement prep1 = c.prepareStatement(del);
+        prep1.setString(1,this.nom);
+        Statement stmt = c.createStatement();
+        stmt.executeUpdate(del);
     }
 }

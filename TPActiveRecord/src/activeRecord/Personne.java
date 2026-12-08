@@ -4,9 +4,9 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class Personne {
-    int id;
-    String nom;
-    String prenom;
+    private int id;
+    private String nom;
+    private String prenom;
 
     public Personne(String n, String p) {
         this.nom = n;
@@ -14,109 +14,134 @@ public class Personne {
         this.id = -1;
     }
 
-    public String getNom() {
-        return this.nom;
+    private static Personne fromResultSet(ResultSet rs) throws SQLException {
+        Personne p = new Personne(rs.getString("nom"), rs.getString("prenom"));
+        p.id = rs.getInt("id");
+        return p;
     }
-    public String getPrenom() {
-        return this.prenom;
-    }
+
     public int getId() {
-        return this.id;
+        return id;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
     }
 
     public static ArrayList<Personne> findAll() throws SQLException {
         Connection c = DBConnection.getConnection();
-        String SQLPrep = "SELECT * FROM Personne;";
         ArrayList<Personne> list = new ArrayList<>();
-        PreparedStatement prep1 = c.prepareStatement(SQLPrep);
-        prep1.execute();
-        ResultSet rs = prep1.getResultSet();
-
-        while(rs.next()) {
-            String nom = rs.getString("nom");
-            String prenom = rs.getString("prenom");
-            int newid = rs.getInt("id");
-            Personne p = new Personne(nom,prenom);
-            p.id = newid;
-            list.add(p);
+        try (PreparedStatement ps = c.prepareStatement("SELECT * FROM personne");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(fromResultSet(rs));
+            }
         }
         return list;
     }
 
     public static Personne findById(int id) throws SQLException {
         Connection c = DBConnection.getConnection();
-        String SQLPrep = "SELECT * FROM Personne WHERE Personne.id =?;";
-        Personne p;
-        PreparedStatement prep1 = c.prepareStatement(SQLPrep);
-        prep1.setInt(1, id);
-        prep1.execute();
-        ResultSet rs = prep1.getResultSet();
-
-        if (rs.next()) {
-            String nom = rs.getString("nom");
-            String prenom = rs.getString("prenom");
-            int newid = rs.getInt("id");
-            p = new Personne(nom,prenom);
-            p.id = newid;
-            return p;
-        } else {
-            return null;
+        try (PreparedStatement ps = c.prepareStatement("SELECT * FROM personne WHERE id=?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? fromResultSet(rs) : null;
+            }
         }
     }
 
     public static ArrayList<Personne> findByName(String nom) throws SQLException {
         Connection c = DBConnection.getConnection();
-        String SQLPrep = "SELECT * FROM Personne WHERE Personne.nom =?;";
         ArrayList<Personne> list = new ArrayList<>();
-        PreparedStatement prep1 = c.prepareStatement(SQLPrep);
-        prep1.setString(1,nom);
-        prep1.execute();
-        ResultSet rs = prep1.getResultSet();
-
-        while(rs.next()) {
-            String prenom = rs.getString("prenom");
-            int newid = rs.getInt("id");
-            Personne p = new Personne(nom,prenom);
-            p.id = newid;
-            list.add(p);
+        try (PreparedStatement ps = c.prepareStatement("SELECT * FROM personne WHERE nom=?")) {
+            ps.setString(1, nom);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(fromResultSet(rs));
+                }
+            }
         }
         return list;
     }
 
     public static void createTable() throws SQLException {
         Connection c = DBConnection.getConnection();
-        String createString = "CREATE TABLE Personne ( "
-                + "ID INTEGER  AUTO_INCREMENT, " + "NOM varchar(40) NOT NULL, "
-                + "PRENOM varchar(40) NOT NULL, " + "PRIMARY KEY (ID))";
-        Statement stmt = c.createStatement();
-        stmt.executeUpdate(createString);
+        String create = "CREATE TABLE personne ("
+                + "id INTEGER AUTO_INCREMENT, "
+                + "nom VARCHAR(40) NOT NULL, "
+                + "prenom VARCHAR(40) NOT NULL, "
+                + "PRIMARY KEY (id))";
+        try (Statement stmt = c.createStatement()) {
+            stmt.executeUpdate(create);
+        }
     }
 
     public static void deleteTable() throws SQLException {
-        Connection c= DBConnection.getConnection();
-        String drop = "DROP TABLE Personne";
-        Statement stmt = c.createStatement();
-        stmt.executeUpdate(drop);
+        Connection c = DBConnection.getConnection();
+        try (Statement stmt = c.createStatement()) {
+            stmt.executeUpdate("DROP TABLE IF EXISTS personne");
+        }
     }
 
-    public void update() throws SQLException {
+    public void delete() throws SQLException {
+        if (id == -1) {
+            return;
+        }
         Connection c = DBConnection.getConnection();
-        if (this.id == -1) {
-            ArrayList<Personne> p = findByName(this.nom);
-            for (Personne per: p) {
-                if(per.getNom() == this.nom && per.getPrenom() == this.prenom) {
-                    this.id = per.getId();
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM personne WHERE id=?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+        id = -1;
+    }
+
+    public void save() throws SQLException {
+        if (id == -1) {
+            saveNew();
+        } else {
+            update();
+        }
+    }
+
+    private void saveNew() throws SQLException {
+        Connection c = DBConnection.getConnection();
+        try (PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO personne (nom, prenom) VALUES (?,?)", Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, nom);
+            ps.setString(2, prenom);
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    id = rs.getInt(1);
                 }
             }
         }
     }
 
-    public void delete() throws SQLException {
+    private void update() throws SQLException {
         Connection c = DBConnection.getConnection();
-        String del = "DELETE FROM Personne WHERE Personne.id=?;";
-        PreparedStatement prep1 = c.prepareStatement(del);
-        prep1.setString(1,this.nom);
-        Statement stmt = c.createStatement();
-        stmt.executeUpdate(del);
+        try (PreparedStatement ps = c.prepareStatement("UPDATE personne SET nom=?, prenom=? WHERE id=?")) {
+            ps.setString(1, nom);
+            ps.setString(2, prenom);
+            ps.setInt(3, id);
+            ps.executeUpdate();
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "(" + id + ") " + nom + ", " + prenom;
     }
 }
